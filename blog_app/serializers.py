@@ -50,18 +50,16 @@ class PostSerializer(TaggitSerializer, serializers.ModelSerializer):
     comments = CommentSerializer(many=True, read_only=True)
     likes_count = serializers.SerializerMethodField()
     
-    # Only add tags field if taggit is available
     if HAS_TAGGIT:
         tags = TagListSerializerField()
 
     class Meta:
         model = Post
-        fields = '__all__'  # includes created_at and updated_at automatically
+        fields = '__all__'  
 
     def get_likes_count(self, obj):
         return obj.likes.count()
 
-    # Validations
     def validate_title(self, value):
         if len(value.strip()) == 0:
             raise serializers.ValidationError("Title cannot be empty")
@@ -73,12 +71,11 @@ class PostSerializer(TaggitSerializer, serializers.ModelSerializer):
         return value
     
     def create(self, validated_data):
-        # If taggit is not available, remove tags to avoid errors
+   
         if not HAS_TAGGIT:
             validated_data.pop('tags', None)
         
-        # If taggit is available, TaggitSerializer will handle tags automatically
-        # Just call super().create() which will use TaggitSerializer's create method
+   
         return super().create(validated_data)
     
     def update(self, instance, validated_data):
